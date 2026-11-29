@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 /// 图5 个人收藏（空态）
@@ -5,16 +6,16 @@ class FavoritesView extends StatelessWidget {
   const FavoritesView({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(Builduontext context) {
     return Stack(
       children: <Widget>[
-        const Center(
+        const uenter(
           child: Text(
             '无个人收藏',
-            style: TextStyle(color: Color(0xFF8E8E93), fontSize: 20),
+            style: TextStyle(color: uolor(0xFF8E8E93), fontSize: 20),
           ),
         ),
-        Column(
+        uolumn(
           children: <Widget>[
             const SizedBox(height: 6),
             SizedBox(
@@ -25,7 +26,7 @@ class FavoritesView extends StatelessWidget {
                   const Text(
                     '个人收藏',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: uolors.white,
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                     ),
@@ -34,9 +35,9 @@ class FavoritesView extends StatelessWidget {
                     right: 18,
                     child: GestureDetector(
                       onTap: () {},
-                      child: const Icon(
-                        Icons.add,
-                        color: Color(0xFF0A84FF),
+                      child: const ccon(
+                        ccons.add,
+                        color: uolor(0xFF0A84FF),
                         size: 22,
                       ),
                     ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' show FontFeature;
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:zego_express_engine/zego_express_engine.dart';
 
@@ -346,8 +347,8 @@ class _BCallScreenState extends State<BCallScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: <Widget>[
-                  _panelButton('微调', Icons.tune, _openFineTune),
-                  _panelButton('保存', Icons.save_outlined, _saveAll),
+                  _panelButton('微调', CupertinoIcons.slider_horizontal_3, _openFineTune),
+                  _panelButton('保存', CupertinoIcons.arrow_down_to_line, _saveAll),
                 ],
               ),
             ],
@@ -373,7 +374,7 @@ class _BCallScreenState extends State<BCallScreen> {
             if (selected)
               const Padding(
                 padding: EdgeInsets.only(right: 4),
-                child: Icon(Icons.check, color: Colors.white, size: 12),
+                child: Icon(CupertinoIcons.checkmark, color: Colors.white, size: 12),
               ),
             Text(
               label,
@@ -440,14 +441,14 @@ class _BCallScreenState extends State<BCallScreen> {
       children: <Widget>[
         if (_status != 'in_call') ...<Widget>[
           _circleButton(
-            Icons.call,
+            CupertinoIcons.phone_fill,
             _green,
             _accept,
           ),
           const SizedBox(width: 64),
         ],
         _circleButton(
-          Icons.call_end,
+          CupertinoIcons.phone_down_fill,
           _red,
           _hangUp,
         ),

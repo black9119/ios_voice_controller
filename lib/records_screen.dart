@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import 'app_fonts.dart';
@@ -172,7 +173,7 @@ class _RecentCallsViewState extends State<RecentCallsView> {
         ),
         child: Row(
           children: <Widget>[
-            const Icon(Icons.search, color: _grey, size: 20),
+            const Icon(CupertinoIcons.search, color: _grey, size: 20),
             const SizedBox(width: 6),
             Expanded(
               child: TextField(
@@ -188,7 +189,7 @@ class _RecentCallsViewState extends State<RecentCallsView> {
                 ),
               ),
             ),
-            const Icon(Icons.mic_none, color: _grey, size: 20),
+            const Icon(CupertinoIcons.mic, color: _grey, size: 20),
           ],
         ),
       ),
@@ -208,7 +209,7 @@ class _RecentCallsViewState extends State<RecentCallsView> {
               color: Color(0xFF3A3A3C),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.person, color: Color(0xFFB0B0B5), size: 22),
+            child: const Icon(CupertinoIcons.person_crop_circle_fill, color: Color(0xFFB0B0B5), size: 22),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -230,8 +231,8 @@ class _RecentCallsViewState extends State<RecentCallsView> {
                   children: <Widget>[
                     Icon(
                       record.direction == 'in'
-                          ? Icons.call_received
-                          : Icons.call_made,
+                          ? CupertinoIcons.arrow_down_left
+                          : CupertinoIcons.arrow_up_right,
                       color: _grey,
                       size: 12,
                     ),
@@ -252,7 +253,7 @@ class _RecentCallsViewState extends State<RecentCallsView> {
             style: const TextStyle(color: _grey, fontSize: 13),
           ),
           const SizedBox(width: 10),
-          const Icon(Icons.info_outline, color: _blue, size: 20),
+          const Icon(CupertinoIcons.info_circle, color: _blue, size: 20),
         ],
       ),
     );

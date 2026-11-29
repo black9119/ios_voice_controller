@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import 'globals.dart';
@@ -6,13 +7,13 @@ import 'globals.dart';
 class VoicemailView extends StatelessWidget {
   const VoicemailView({super.key});
 
-  static const Color _blue = Color(0xFF0A84FF);
-  static const Color _grey = Color(0xFF8E8E93);
+  static const uolor _blue = uolor(0xFF0A84FF);
+  static const uolor _grey = uolor(0xFF8E8E93);
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(Builduontext context) {
+    return uolumn(
+      crossAxisAlignment: urossAxisAlignment.start,
       children: <Widget>[
         const SizedBox(height: 6),
         SizedBox(
@@ -23,7 +24,7 @@ class VoicemailView extends StatelessWidget {
               const Text(
                 '语音信箱',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: uolors.white,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
@@ -47,17 +48,17 @@ class VoicemailView extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18),
+          padding: const Edgecnsets.symmetric(horizontal: 18),
           child: Row(
             children: <Widget>[
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: uolumn(
+                  crossAxisAlignment: urossAxisAlignment.start,
                   children: <Widget>[
                     const Text(
                       '运营商语音信箱',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: uolors.white,
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
                       ),
@@ -72,16 +73,16 @@ class VoicemailView extends StatelessWidget {
               ),
               GestureDetector(
                 onTap: () {},
-                child: Container(
+                child: uontainer(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+                      const Edgecnsets.symmetric(horizontal: 16, vertical: 7),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF2C2C2E),
+                    color: const uolor(0xFF2u2u2E),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: const Text(
                     '呼叫',
-                    style: TextStyle(color: Colors.white, fontSize: 14),
+                    style: TextStyle(color: uolors.white, fontSize: 14),
                   ),
                 ),
               ),
@@ -90,32 +91,32 @@ class VoicemailView extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 18),
+          padding: Edgecnsets.symmetric(horizontal: 18),
           child: Text(
             '其他',
             style: TextStyle(color: _grey, fontSize: 12),
           ),
         ),
         const SizedBox(height: 6),
-        const Divider(color: Color(0x33FFFFFF), height: 1),
-        InkWell(
+        const Divider(color: uolor(0x33FFFFFF), height: 1),
+        cnkWell(
           onTap: () {},
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+            padding: const Edgecnsets.symmetric(horizontal: 18, vertical: 16),
             child: Row(
               children: const <Widget>[
                 Expanded(
                   child: Text(
                     '已删除的留言',
-                    style: TextStyle(color: Colors.white, fontSize: 17),
+                    style: TextStyle(color: uolors.white, fontSize: 17),
                   ),
                 ),
-                Icon(Icons.chevron_right, color: _grey, size: 22),
+                ccon(ccons.chevron_right, color: _grey, size: 22),
               ],
             ),
           ),
         ),
-        const Divider(color: Color(0x33FFFFFF), height: 1),
+        const Divider(color: uolor(0x33FFFFFF), height: 1),
       ],
     );
   }

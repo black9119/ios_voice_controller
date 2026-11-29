@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import 'b_call_screen.dart';
@@ -104,7 +105,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       if (selected)
                         const Padding(
                           padding: EdgeInsets.only(right: 4),
-                          child: Icon(Icons.check, color: _blue, size: 14),
+                          child: Icon(CupertinoIcons.checkmark, color: _blue, size: 14),
                         ),
                       Text(
                         port,
@@ -193,9 +194,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
             if (selected)
-              const Icon(Icons.check_circle, color: _blue, size: 22)
+              const Icon(CupertinoIcons.checkmark_circle, color: _blue, size: 22)
             else
-              const Icon(Icons.circle_outlined, color: _grey, size: 22),
+              const Icon(CupertinoIcons.circle, color: _grey, size: 22),
           ],
         ),
       ),

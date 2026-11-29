@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import 'app_fonts.dart';
@@ -25,12 +26,12 @@ class ContactsView extends StatelessWidget {
             children: <Widget>[
               Row(
                 children: const <Widget>[
-                  Icon(Icons.chevron_left, color: _blue, size: 20),
+                  Icon(CupertinoIcons.chevron_back, color: _blue, size: 20),
                   Text('列表', style: TextStyle(color: _blue, fontSize: 16)),
                 ],
               ),
               const Spacer(),
-              const Icon(Icons.add, color: _blue, size: 22),
+              const Icon(CupertinoIcons.add, color: _blue, size: 22),
             ],
           ),
         ),
@@ -59,7 +60,7 @@ class ContactsView extends StatelessWidget {
             ),
             child: Row(
               children: const <Widget>[
-                Icon(Icons.search, color: _grey, size: 20),
+                Icon(CupertinoIcons.search, color: _grey, size: 20),
                 SizedBox(width: 6),
                 Expanded(
                   child: Text(
@@ -67,7 +68,7 @@ class ContactsView extends StatelessWidget {
                     style: TextStyle(color: _grey, fontSize: 15),
                   ),
                 ),
-                Icon(Icons.mic_none, color: _grey, size: 20),
+                Icon(CupertinoIcons.mic, color: _grey, size: 20),
               ],
             ),
           ),
@@ -85,7 +86,7 @@ class ContactsView extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
-                  Icons.person,
+                  CupertinoIcons.person_crop_circle_fill,
                   color: Color(0xFFB0B0B5),
                   size: 26,
                 ),

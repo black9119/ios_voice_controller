@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' show FontFeature;
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:zego_express_engine/zego_express_engine.dart';
 
@@ -165,9 +166,9 @@ class _ACallScreenState extends State<ACallScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 22),
           child: Row(
             children: const <Widget>[
-              Icon(Icons.graphic_eq, color: _dim, size: 26),
+              Icon(CupertinoIcons.waveform, color: _dim, size: 26),
               Spacer(),
-              Icon(Icons.info_outline, color: _grey, size: 24),
+              Icon(CupertinoIcons.ellipsis_circle, color: _grey, size: 24),
             ],
           ),
         ),
@@ -241,23 +242,23 @@ class _ACallScreenState extends State<ACallScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            _actionBtn(Icons.volume_up, '免提', _toggleSpeaker,
+            _actionBtn(CupertinoIcons.speaker_3, '免提', _toggleSpeaker,
                 active: _speaker),
             const SizedBox(width: 30),
-            _actionBtn(Icons.videocam, 'FaceTime 通话', null),
+            _actionBtn(CupertinoIcons.videocam, 'FaceTime 通话', null),
             const SizedBox(width: 30),
-            _actionBtn(Icons.mic_off, '静音', _toggleMute, active: _muted),
+            _actionBtn(CupertinoIcons.mic_slash, '静音', _toggleMute, active: _muted),
           ],
         ),
         const SizedBox(height: 26),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            _actionBtn(Icons.person_add_alt_1, '添加', null),
+            _actionBtn(CupertinoIcons.person_badge_plus, '添加', null),
             const SizedBox(width: 30),
             _hangUpBtn(),
             const SizedBox(width: 30),
-            _actionBtn(Icons.dialpad, '拨号键盘', () {
+            _actionBtn(CupertinoIcons.circle_grid_3x3, '拨号键盘', () {
               setState(() => _showKeypad = true);
             }),
           ],
@@ -316,7 +317,7 @@ class _ACallScreenState extends State<ACallScreen> {
               color: _red,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.call_end, color: Colors.white, size: 38),
+            child: const Icon(CupertinoIcons.phone_down_fill, color: Colors.white, size: 38),
           ),
           const SizedBox(height: 8),
           const Text('结束', style: TextStyle(color: Colors.white, fontSize: 13)),
@@ -335,7 +336,7 @@ class _ACallScreenState extends State<ACallScreen> {
           child: Row(
             children: <Widget>[
               Spacer(),
-              Icon(Icons.info_outline, color: _grey, size: 24),
+              Icon(CupertinoIcons.ellipsis_circle, color: _grey, size: 24),
             ],
           ),
         ),
@@ -366,7 +367,7 @@ class _ACallScreenState extends State<ACallScreen> {
                     color: _red,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.call_end, color: Colors.white, size: 36),
+                  child: const Icon(CupertinoIcons.phone_down_fill, color: Colors.white, size: 36),
                 ),
               ),
               Positioned(

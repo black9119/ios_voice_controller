@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:zego_express_engine/zego_express_engine.dart';
@@ -208,19 +209,19 @@ class _CallScreenState extends State<CallScreen> {
             spacing: 20,
             runSpacing: 20,
             children: [
-              _buildActionBtn(Icons.volume_up, _isSpeakerOn ? '免提开' : '免提', () async {
+              _buildActionBtn(CupertinoIcons.speaker_3, _isSpeakerOn ? '免提开' : '免提', () async {
                 setState(() {
                   _isSpeakerOn = !_isSpeakerOn;
                 });
                 await ZegoExpressEngine.instance.setAudioRouteToSpeaker(_isSpeakerOn);
               }),
-              _buildActionBtn(Icons.mic_off, _isMuted ? '取消静音' : '静音', () async {
+              _buildActionBtn(CupertinoIcons.mic_slash, _isMuted ? '取消静音' : '静音', () async {
                 setState(() {
                   _isMuted = !_isMuted;
                 });
                 await ZegoExpressEngine.instance.muteMicrophone(_isMuted);
               }),
-              _buildActionBtn(Icons.dialpad, '拨号键盘', () {
+              _buildActionBtn(CupertinoIcons.circle_grid_3x3, '拨号键盘', () {
                 setState(() {
                   _showKeypad = true;
                 });
@@ -236,7 +237,7 @@ class _CallScreenState extends State<CallScreen> {
             width: 75,
             height: 75,
             decoration: const BoxDecoration(color: Colors.red, shape: BoxShape.circle),
-            child: const Icon(Icons.call_end, color: Colors.white, size: 32),
+            child: const Icon(CupertinoIcons.phone_down_fill, color: Colors.white, size: 32),
           ),
         ),
         const SizedBox(height: 30),
@@ -259,7 +260,7 @@ class _CallScreenState extends State<CallScreen> {
                 width: 75,
                 height: 75,
                 decoration: const BoxDecoration(color: Colors.red, shape: BoxShape.circle),
-                child: const Icon(Icons.call_end, color: Colors.white, size: 32),
+                child: const Icon(CupertinoIcons.phone_down_fill, color: Colors.white, size: 32),
               ),
             ),
             GestureDetector(
@@ -274,7 +275,7 @@ class _CallScreenState extends State<CallScreen> {
                 width: 75,
                 height: 75,
                 decoration: const BoxDecoration(color: Colors.green, shape: BoxShape.circle),
-                child: const Icon(Icons.call, color: Colors.white, size: 32),
+                child: const Icon(CupertinoIcons.phone_fill, color: Colors.white, size: 32),
               ),
             ),
           ],
@@ -342,7 +343,7 @@ class _CallScreenState extends State<CallScreen> {
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('微调已保存')));
               }
             },
-            icon: const Icon(Icons.save, color: Colors.blue),
+            icon: const Icon(CupertinoIcons.arrow_down_to_line, color: Colors.blue),
             label: const Text('保存当前微调', style: TextStyle(color: Colors.blue)),
           )
         ],

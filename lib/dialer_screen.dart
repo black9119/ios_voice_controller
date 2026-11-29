@@ -1,5 +1,6 @@
 import 'dart:ui' show FontFeature;
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import 'a_call_screen.dart';
@@ -127,7 +128,7 @@ class _DialerScreenState extends State<DialerScreen> {
               const SizedBox(
                 height: 44,
                 child: Icon(
-                  Icons.supervisor_account,
+                  CupertinoIcons.person_2,
                   color: _blue,
                   size: 22,
                 ),
@@ -189,7 +190,7 @@ class _DialerScreenState extends State<DialerScreen> {
                         : const Color(0xFF34C759),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.call, color: Colors.white, size: 34),
+                  child: const Icon(CupertinoIcons.phone_fill, color: Colors.white, size: 34),
                 ),
               ),
               if (_input.isNotEmpty)
@@ -205,7 +206,7 @@ class _DialerScreenState extends State<DialerScreen> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Icon(
-                        Icons.backspace_outlined,
+                        CupertinoIcons.delete_left,
                         color: Colors.white,
                         size: 20,
                       ),
@@ -252,7 +253,7 @@ class _DialerScreenState extends State<DialerScreen> {
               color: Color(0xFF3A3A3C),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.person, color: Color(0xFFB0B0B5), size: 18),
+            child: const Icon(CupertinoIcons.person_crop_circle, color: Color(0xFFB0B0B5), size: 18),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -279,11 +280,11 @@ class _DialerScreenState extends State<DialerScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: <Widget>[
-          _navItem(0, Icons.star, Icons.star_border, '个人收藏'),
-          _navItem(1, Icons.access_time, Icons.access_time, '最近通话'),
-          _navItem(2, Icons.person, Icons.person_outline, '通讯录'),
-          _navItem(3, Icons.dialpad, Icons.dialpad, '拨号键盘'),
-          _navItem(4, Icons.voicemail, Icons.voicemail, '语音信箱'),
+          _navItem(0, CupertinoIcons.star_fill, CupertinoIcons.star, '个人收藏'),
+          _navItem(1, CupertinoIcons.clock_fill, CupertinoIcons.clock, '最近通话'),
+          _navItem(2, CupertinoIcons.person_crop_circle_fill, CupertinoIcons.person_crop_circle, '通讯录'),
+          _navItem(3, CupertinoIcons.circle_grid_3x3_fill, CupertinoIcons.circle_grid_3x3, '拨号键盘'),
+          _navItem(4, CupertinoIcons.recordingtape, CupertinoIcons.recordingtape, '语音信箱'),
         ],
       ),
     );
