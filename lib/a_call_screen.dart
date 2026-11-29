@@ -69,6 +69,7 @@ class _ACallScreenState extends State<ACallScreen> {
       _connected = true;
       _startTimer();
       if (mounted) setState(() {});
+      _zego.startPublish(); // 对方接听：推自己的麦克风流
       _zego.send(<String, dynamic>{'type': 'start_timer'});
       Globals.updateCallRecord(widget.recordId, answered: true);
     } else if (type == 'hangup' || type == 'reject') {
@@ -118,6 +119,7 @@ class _ACallScreenState extends State<ACallScreen> {
       duration: _seconds,
       answered: _connected,
     );
+    await _zego.stopPublish();
     await _zego.logoutRoom();
 
     if (playBusy) {
@@ -133,6 +135,7 @@ class _ACallScreenState extends State<ACallScreen> {
   void dispose() {
     _timer?.cancel();
     AudioManager().stop();
+    _zego.stopPublish();
     _zego.onSignalReceived = null;
     _zego.onCommandReceived = null;
     _zego.logoutRoom();

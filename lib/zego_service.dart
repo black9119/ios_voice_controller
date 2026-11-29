@@ -1,11 +1,15 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:zego_express_engine/zego_express_engine.dart';
 
 import 'globals.dart';
 
 /// Zego 语音房 + A/B 端信令
-/// 信令统一走房间附加信息（key = call_signal），避免依赖广播消息接口
+///
+/// 信令统一走房间附加信息（key = call_signal）。
+/// 语音走真实的「推流 + 拉流」：只 loginRoom 是不会有声音的，
+/// 必须 startPublishingStream 发自己的麦克风，并 startPlayingStream 拉对方的流。
 class ZegoService {
   static final ZegoService _instance = ZegoService._internal();
   factory ZegoService() => _instance;
@@ -15,12 +19,27 @@ class ZegoService {
 
   bool _initialized = false;
   String _userId = '';
+  String _streamId = '';
+  bool _publishing = false;
+
+  /// 正在拉取的远端流，避免重复开拉
+  final Set<String> _playingStreams = <String>{};
 
   /// 收到 B 端发来的指令（忙音 / 空号）
   void Function(String action)? onCommandReceived;
 
   /// 收到任意信令：invite / accept / start_timer / hangup / command
   void Function(Map<String, dynamic> data)? onSignalReceived;
+
+  /// 推流状态（调试用：state=2 且 errorCode=0 才算真正推上去了）
+  void Function(String streamId, ZegoPublisherState state, int errorCode)?
+      onPublishState;
+
+  /// 拉流状态（调试用）
+  void Function(String streamId, ZegoPlayerState state, int errorCode)?
+      onPlayState;
+
+  bool get isPublishing => _publishing;
 
   Future<void> init() async {
     if (_initialized) return;
@@ -34,9 +53,12 @@ class ZegoService {
 
     // 静态回调：必须通过类名赋值，且要在引擎创建之后注册
     ZegoExpressEngine.onRoomExtraInfoUpdate = _onRoomExtraInfoUpdate;
+    ZegoExpressEngine.onRoomStreamUpdate = _onRoomStreamUpdate;
+    ZegoExpressEngine.onPublisherStateUpdate = _onPublisherStateUpdate;
+    ZegoExpressEngine.onPlayerStateUpdate = _onPlayerStateUpdate;
   }
 
-  /// 房间附加信息变更（静态回调，只会注册一次）
+  /// 房间附加信息变更（信令）
   static void _onRoomExtraInfoUpdate(
     String roomID,
     List<ZegoRoomExtraInfo> infoList,
@@ -54,6 +76,67 @@ class ZegoService {
     }
   }
 
+  /// 房间内有人开始 / 停止发流
+  static void _onRoomStreamUpdate(
+    String roomID,
+    ZegoUpdateType updateType,
+    List<ZegoStream> streamList,
+    Map<String, dynamic> extendedData,
+  ) {
+    for (final ZegoStream stream in streamList) {
+      // 不拉自己的流
+      if (stream.user.userID == _instance._userId) continue;
+      if (updateType == ZegoUpdateType.Add) {
+        _instance._play(stream.streamID);
+      } else {
+        _instance._stopPlay(stream.streamID);
+      }
+    }
+  }
+
+  static void _onPublisherStateUpdate(
+    String streamID,
+    ZegoPublisherState state,
+    int errorCode,
+    Map<String, dynamic> extendedData,
+  ) {
+    debugPrint('[Zego] 推流状态 stream=$streamID state=$state error=$errorCode');
+    _instance.onPublishState?.call(streamID, state, errorCode);
+  }
+
+  static void _onPlayerStateUpdate(
+    String streamID,
+    ZegoPlayerState state,
+    int errorCode,
+    Map<String, dynamic> extendedData,
+  ) {
+    debugPrint('[Zego] 拉流状态 stream=$streamID state=$state error=$errorCode');
+    _instance.onPlayState?.call(streamID, state, errorCode);
+  }
+
+  Future<void> _play(String streamId) async {
+    if (_playingStreams.contains(streamId)) return;
+    _playingStreams.add(streamId);
+    try {
+      // canvas 传 null：只放音频，不建视频视图
+      await ZegoExpressEngine.instance.startPlayingStream(streamId);
+      debugPrint('[Zego] 开始拉流 $streamId');
+    } catch (e) {
+      _playingStreams.remove(streamId);
+      debugPrint('[Zego] 拉流失败 $streamId: $e');
+    }
+  }
+
+  Future<void> _stopPlay(String streamId) async {
+    if (!_playingStreams.remove(streamId)) return;
+    try {
+      await ZegoExpressEngine.instance.stopPlayingStream(streamId);
+      debugPrint('[Zego] 停止拉流 $streamId');
+    } catch (e) {
+      debugPrint('[Zego] 停止拉流失败 $streamId: $e');
+    }
+  }
+
   Future<void> loginRoom(String userId) async {
     await init();
     _userId = userId;
@@ -64,6 +147,36 @@ class ZegoService {
       user,
       config: config,
     );
+    // 显式打开采集与播放设备：系统来电/音频会话被打断后可能一直是关的
+    await ZegoExpressEngine.instance.enableAudioCaptureDevice(true);
+    await ZegoExpressEngine.instance.enableAudioPlaybackDevice(true);
+  }
+
+  /// 接听后调用：开始推本地麦克风流
+  Future<void> startPublish() async {
+    if (_publishing || _userId.isEmpty) return;
+    final String streamId = '${Globals.zegoRoomId}_${_userId}';
+    _streamId = streamId;
+    try {
+      await ZegoExpressEngine.instance.muteMicrophone(false);
+      await ZegoExpressEngine.instance.startPublishingStream(streamId);
+      _publishing = true;
+      debugPrint('[Zego] 开始推流 $streamId');
+    } catch (e) {
+      _publishing = false;
+      debugPrint('[Zego] 推流失败: $e');
+    }
+  }
+
+  Future<void> stopPublish() async {
+    if (!_publishing) return;
+    _publishing = false;
+    try {
+      await ZegoExpressEngine.instance.stopPublishingStream();
+      debugPrint('[Zego] 停止推流 $_streamId');
+    } catch (e) {
+      debugPrint('[Zego] 停止推流失败: $e');
+    }
   }
 
   Future<void> send(Map<String, dynamic> data) async {
@@ -84,8 +197,16 @@ class ZegoService {
 
   Future<void> logoutRoom() async {
     if (_userId.isEmpty) return;
+    await stopPublish();
+    for (final String id in _playingStreams.toList()) {
+      await _stopPlay(id);
+    }
     _userId = '';
-    await ZegoExpressEngine.instance.logoutRoom(Globals.zegoRoomId);
+    try {
+      await ZegoExpressEngine.instance.logoutRoom(Globals.zegoRoomId);
+    } catch (e) {
+      debugPrint('[Zego] 退出房间失败: $e');
+    }
   }
 
   Map<String, dynamic>? _decode(String value) {

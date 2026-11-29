@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:zego_express_engine/zego_express_engine.dart';
 
 import 'app_fonts.dart';
+import 'audio_manager.dart';
 import 'glass.dart';
 import 'globals.dart';
 import 'pressable.dart';
@@ -82,6 +83,7 @@ class _BCallScreenState extends State<BCallScreen> {
       _status = 'ringing';
       if (mounted) setState(() {});
       _createRecord();
+      AudioManager().startRing(); // B 端振铃
     } else if (type == 'hangup' || type == 'reject') {
       if (_status == 'idle') return;
       _finishTalk();
@@ -103,9 +105,11 @@ class _BCallScreenState extends State<BCallScreen> {
 
   Future<void> _accept() async {
     if (_status == 'in_call') return;
+    await AudioManager().stop(); // 先停铃声，再开麦
     setState(() => _status = 'in_call');
     _startTimer();
     await _zego.send(<String, dynamic>{'type': 'accept'});
+    await _zego.startPublish(); // 推自己的麦克风流
     if (_recordId.isNotEmpty) {
       await Globals.updateCallRecord(_recordId, answered: true);
     }
@@ -119,6 +123,8 @@ class _BCallScreenState extends State<BCallScreen> {
 
   Future<void> _finishTalk() async {
     _timer?.cancel();
+    await AudioManager().stop();
+    await _zego.stopPublish();
     final int duration = _seconds;
     final bool answered = _status == 'in_call';
     _status = 'idle';
@@ -236,6 +242,8 @@ class _BCallScreenState extends State<BCallScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    AudioManager().stop();
+    _zego.stopPublish();
     _zego.onSignalReceived = null;
     _zego.logoutRoom();
     super.dispose();
