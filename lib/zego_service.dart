@@ -147,15 +147,15 @@ class ZegoService {
       user,
       config: config,
     );
-    // 显式打开采集与播放设备：系统来电/音频会话被打断后可能一直是关的
+    // 显式打开麦克风采集：系统音频会话被打断后可能一直处于关闭状态
     await ZegoExpressEngine.instance.enableAudioCaptureDevice(true);
-    await ZegoExpressEngine.instance.enableAudioPlaybackDevice(true);
+    await ZegoExpressEngine.instance.muteMicrophone(false);
   }
 
   /// 接听后调用：开始推本地麦克风流
   Future<void> startPublish() async {
     if (_publishing || _userId.isEmpty) return;
-    final String streamId = '${Globals.zegoRoomId}_${_userId}';
+    final String streamId = '${Globals.zegoRoomId}_$_userId';
     _streamId = streamId;
     try {
       await ZegoExpressEngine.instance.muteMicrophone(false);

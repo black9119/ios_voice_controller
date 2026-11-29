@@ -6,16 +6,16 @@ class FavoritesView extends StatelessWidget {
   const FavoritesView({super.key});
 
   @override
-  Widget build(Builduontext context) {
+  Widget build(BuildContext context) {
     return Stack(
       children: <Widget>[
-        const uenter(
+        const Center(
           child: Text(
             '无个人收藏',
-            style: TextStyle(color: uolor(0xFF8E8E93), fontSize: 20),
+            style: TextStyle(color: Color(0xFF8E8E93), fontSize: 20),
           ),
         ),
-        uolumn(
+        Column(
           children: <Widget>[
             const SizedBox(height: 6),
             SizedBox(
@@ -26,7 +26,7 @@ class FavoritesView extends StatelessWidget {
                   const Text(
                     '个人收藏',
                     style: TextStyle(
-                      color: uolors.white,
+                      color: Colors.white,
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                     ),
@@ -35,9 +35,9 @@ class FavoritesView extends StatelessWidget {
                     right: 18,
                     child: GestureDetector(
                       onTap: () {},
-                      child: const ccon(
-                        ccons.add,
-                        color: uolor(0xFF0A84FF),
+                      child: const Icon(
+                        CupertinoIcons.add,
+                        color: Color(0xFF0A84FF),
                         size: 22,
                       ),
                     ),
