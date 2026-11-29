@@ -7,10 +7,7 @@ import 'package:zego_express_engine/zego_express_engine.dart';
 
 import 'app_fonts.dart';
 import 'audio_manager.dart';
-<<<<<<< HEAD
 import 'dialer_screen.dart';
-=======
->>>>>>> 88aaf1b97346b4c7907dadf4f4545c1c5cc03996
 import 'glass.dart';
 import 'globals.dart';
 import 'pressable.dart';

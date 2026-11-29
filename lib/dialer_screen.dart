@@ -195,15 +195,10 @@ class _DialerScreenState extends State<DialerScreen> {
                     child: const Icon(CupertinoIcons.phone_fill,
                         color: Colors.white, size: 34),
                   ),
-<<<<<<< HEAD
-=======
-                  child: const Icon(CupertinoIcons.phone_fill, color: Colors.white, size: 34),
->>>>>>> 88aaf1b97346b4c7907dadf4f4545c1c5cc03996
                 ),
               ),
               // 删除键固定贴右侧，与拨出键同一水平中线
               if (_input.isNotEmpty)
-<<<<<<< HEAD
                 Align(
                   alignment: Alignment.centerRight,
                   child: Padding(
@@ -223,23 +218,6 @@ class _DialerScreenState extends State<DialerScreen> {
                           color: Colors.white,
                           size: 22,
                         ),
-=======
-                Positioned(
-                  right: 42,
-                  child: Pressable(
-                    onTap: _backspace,
-                    child: Container(
-                      width: 46,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF2C2C2E),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Icon(
-                        CupertinoIcons.delete_left,
-                        color: Colors.white,
-                        size: 20,
->>>>>>> 88aaf1b97346b4c7907dadf4f4545c1c5cc03996
                       ),
                     ),
                   ),
