@@ -7,6 +7,10 @@ import 'package:zego_express_engine/zego_express_engine.dart';
 
 import 'app_fonts.dart';
 import 'audio_manager.dart';
+<<<<<<< HEAD
+import 'dialer_screen.dart';
+=======
+>>>>>>> 88aaf1b97346b4c7907dadf4f4545c1c5cc03996
 import 'glass.dart';
 import 'globals.dart';
 import 'pressable.dart';
@@ -101,6 +105,16 @@ class _BCallScreenState extends State<BCallScreen> {
       if (!mounted) return;
       setState(() => _seconds++);
     });
+  }
+
+  Future<void> _openDialer() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext c) => const DialerScreen(),
+      ),
+    );
+    if (!mounted) return;
+    setState(() {});
   }
 
   Future<void> _accept() async {
@@ -257,12 +271,49 @@ class _BCallScreenState extends State<BCallScreen> {
         child: SafeArea(
           child: Column(
             children: <Widget>[
-              const SizedBox(height: 22),
-              const Text(
-                'B 端（控制）',
-                style: TextStyle(color: Color(0x8AFFFFFF), fontSize: 14),
-              ),
               const SizedBox(height: 12),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: <Widget>[
+                    Pressable(
+                      onTap: _openDialer,
+                      pressedScale: 0.92,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF3A3A3C),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Icon(CupertinoIcons.chevron_left,
+                                color: Color(0xFF0A84FF), size: 16),
+                            SizedBox(width: 2),
+                            Text(
+                              '拨号键盘',
+                              style: TextStyle(
+                                color: Color(0xFF0A84FF),
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    const Text(
+                      'B 端（控制）',
+                      style: TextStyle(color: Color(0x8AFFFFFF), fontSize: 14),
+                    ),
+                    const Spacer(),
+                    const SizedBox(width: 82),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: FittedBox(
