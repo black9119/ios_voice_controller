@@ -49,6 +49,8 @@ class _BCallScreenState extends State<BCallScreen> {
   final Map<String, ZegoVoiceChangerPreset> _voiceMap =
       <String, ZegoVoiceChangerPreset>{
     '原声': ZegoVoiceChangerPreset.None,
+    '中年女': ZegoVoiceChangerPreset.MenToWomen,
+    '老年女人': ZegoVoiceChangerPreset.Falsetto,
     '小孩男': ZegoVoiceChangerPreset.MenToChild,
     '小孩女': ZegoVoiceChangerPreset.WomenToChild,
   };
@@ -56,10 +58,8 @@ class _BCallScreenState extends State<BCallScreen> {
   /// 人设音调：-12 ~ 12，负值压低沉、正值抬尖，0 为原声
   /// 男女要能听出来，靠的是正负号拉开：男性全部负值、女性全部正值
   final Map<String, double> _voicePitchMap = <String, double>{
-    '老年男人': -4.0,
-    '老年女人': 3.0,
+    '老年男人': -3.0,
     '中年男': -1.0,
-    '中年女': 6.5,
   };
 
   /// 效果1~4 的默认音调（-12 ~ 12，0 为原声）

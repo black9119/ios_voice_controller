@@ -257,6 +257,9 @@ class ZegoService {
     _voicePitch = null;
     if (!_publishing) return;
     try {
+      // 预设和音调参数互斥，切回预设前先把音调清零，避免上一次的 pitch 盖掉预设
+      await ZegoExpressEngine.instance
+          .setVoiceChangerParam(ZegoVoiceChangerParam(0.0));
       await ZegoExpressEngine.instance.setVoiceChangerPreset(preset);
       debugPrint('[Zego] 变声预设 -> ${preset.name}');
     } catch (e) {
