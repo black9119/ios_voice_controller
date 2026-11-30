@@ -24,7 +24,6 @@ class DialerScreen extends StatefulWidget {
 
 class _DialerScreenState extends State<DialerScreen> {
   static const Color _bg = Color(0xFF000000);
-  static const Color _keyBg = Color(0xFF333333);
   static const Color _blue = Color(0xFF0A84FF);
   static const Color _grey = Color(0xFF8E8E93);
 
@@ -118,21 +117,12 @@ class _DialerScreenState extends State<DialerScreen> {
   Widget _buildDialerBody() {
     return Column(
       children: <Widget>[
-        const SizedBox(height: 4),
+        const SizedBox(height: 10),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18),
           child: Row(
             children: <Widget>[
               _buildPortTag(),
-              const Spacer(),
-              const SizedBox(
-                height: 44,
-                child: Icon(
-                  CupertinoIcons.person_2,
-                  color: _blue,
-                  size: 22,
-                ),
-              ),
             ],
           ),
         ),
@@ -167,14 +157,14 @@ class _DialerScreenState extends State<DialerScreen> {
         Expanded(
           child: NumberKeypad(
             onTap: _pressKey,
-            keyColor: _keyBg,
-            maxKeySize: 96,
-            horizontalPadding: 16,
-            verticalGap: 10,
+            keyColor: const Color(0xFF3A3A3C),
+            maxKeySize: 88,
+            horizontalPadding: 22,
+            verticalGap: 16,
           ),
         ),
         SizedBox(
-          height: 104,
+          height: 112,
           child: Stack(
             children: <Widget>[
               // 拨出键固定居中
@@ -184,8 +174,8 @@ class _DialerScreenState extends State<DialerScreen> {
                   onTap: _call,
                   pressedScale: 0.95,
                   child: Container(
-                    width: 74,
-                    height: 74,
+                    width: 84,
+                    height: 84,
                     decoration: BoxDecoration(
                       color: _input.isEmpty
                           ? const Color(0xFF30D158)
@@ -193,7 +183,7 @@ class _DialerScreenState extends State<DialerScreen> {
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(CupertinoIcons.phone_fill,
-                        color: Colors.white, size: 34),
+                        color: Colors.white, size: 38),
                   ),
                 ),
               ),
@@ -231,18 +221,18 @@ class _DialerScreenState extends State<DialerScreen> {
 
   Widget _buildPortTag() {
     return Container(
-      margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
       decoration: BoxDecoration(
-        color: const Color(0xFFF2F2F7),
-        borderRadius: BorderRadius.circular(4),
+        color: _blue,
+        borderRadius: BorderRadius.circular(5),
       ),
       child: Text(
         Globals.currentPort,
         style: const TextStyle(
-          color: Color(0xFF1C1C1E),
-          fontSize: 11,
+          color: Colors.white,
+          fontSize: 11.5,
           fontWeight: FontWeight.w500,
+          height: 1.15,
         ),
       ),
     );
@@ -281,11 +271,8 @@ class _DialerScreenState extends State<DialerScreen> {
   // ================= 底部 TabBar =================
   Widget _buildTabBar() {
     return Container(
-      height: 62,
-      decoration: const BoxDecoration(
-        color: Color(0xFF000000),
-        border: Border(top: BorderSide(color: Color(0x33FFFFFF), width: 0.5)),
-      ),
+      height: 64,
+      color: const Color(0xFF000000),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: <Widget>[
@@ -308,20 +295,21 @@ class _DialerScreenState extends State<DialerScreen> {
         onTap: () => setState(() => _tab = index),
         pressedScale: 0.92,
         child: SizedBox(
-          height: 62,
+          height: 64,
           width: double.infinity,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              Icon(active ? activeIcon : normalIcon, color: color, size: 24),
-              const SizedBox(height: 2),
+              Icon(active ? activeIcon : normalIcon, color: color, size: 26),
+              const SizedBox(height: 3),
               Text(
                 label,
                 maxLines: 1,
                 style: TextStyle(
                   color: color,
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: active ? FontWeight.w500 : FontWeight.w400,
+                  height: 1.1,
                 ),
               ),
             ],

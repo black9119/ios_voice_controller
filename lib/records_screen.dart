@@ -5,7 +5,7 @@ import 'app_fonts.dart';
 import 'globals.dart';
 import 'pressable.dart';
 
-/// 图4 最近通话（可作为独立页面，也可嵌在拨号页 Tab 里）
+/// 最近通话（对齐 iOS 12 原生 Phone「最近通话」界面）
 class RecordsScreen extends StatelessWidget {
   const RecordsScreen({super.key});
 
@@ -28,7 +28,11 @@ class RecentCallsView extends StatefulWidget {
 class _RecentCallsViewState extends State<RecentCallsView> {
   static const Color _blue = Color(0xFF0A84FF);
   static const Color _grey = Color(0xFF8E8E93);
-  static const Color _red = Color(0xFFFF453A);
+  static const Color _red = Color(0xFFFF3B30);
+  static const Color _separator = Color(0xFF38383A);
+  static const Color _field = Color(0xFF1C1C1E);
+  static const Color _badgeBg = Color(0xFF2C2C2E);
+  static const Color _avatarBg = Color(0xFF3A3A3C);
 
   List<CallRecord> _records = <CallRecord>[];
   int _filter = 0; // 0 所有通话 / 1 未接来电
@@ -66,41 +70,53 @@ class _RecentCallsViewState extends State<RecentCallsView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const SizedBox(height: 6),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18),
-          child: Row(
+        const SizedBox(height: 8),
+        // 顶栏：编辑 + 居中胶囊分段控件
+        SizedBox(
+          height: 34,
+          child: Stack(
             children: <Widget>[
-              GestureDetector(
-                onTap: () {},
-                child: const Text(
-                  '编辑',
-                  style: TextStyle(color: _blue, fontSize: 16),
+              Positioned(
+                left: 20,
+                top: 0,
+                bottom: 0,
+                child: Pressable(
+                  haptic: false,
+                  onTap: () {},
+                  child: const Center(
+                    child: Text(
+                      '编辑',
+                      style: TextStyle(
+                        color: _blue,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ),
                 ),
               ),
-              const Spacer(),
-              _buildSegmented(),
-              const Spacer(),
-              const SizedBox(width: 32),
+              Center(child: _buildSegmented()),
             ],
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 14),
         const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 18),
+          padding: EdgeInsets.only(left: 20, right: 20),
           child: Text(
             '最近通话',
             style: TextStyle(
               color: Colors.white,
               fontFamily: AppFonts.displayFamily,
-              fontSize: 30,
-              fontWeight: FontWeight.bold,
+              fontSize: 34,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.4,
+              height: 1.1,
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 18),
         _buildSearchBar(),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         Expanded(
           child: _visible.isEmpty
               ? const Center(
@@ -110,10 +126,10 @@ class _RecentCallsViewState extends State<RecentCallsView> {
                   ),
                 )
               : ListView.builder(
-                  padding: const EdgeInsets.only(bottom: 12),
+                  padding: EdgeInsets.zero,
                   itemCount: _visible.length,
                   itemBuilder: (BuildContext context, int index) {
-                    return _buildRow(_visible[index]);
+                    return _buildRow(_visible[index], index == _visible.length - 1);
                   },
                 ),
         ),
@@ -121,12 +137,14 @@ class _RecentCallsViewState extends State<RecentCallsView> {
     );
   }
 
+  // ================= 顶部胶囊分段控件 =================
   Widget _buildSegmented() {
     return Container(
+      height: 32,
       padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
-        color: const Color(0xFF1C1C1E),
-        borderRadius: BorderRadius.circular(9),
+        color: _field,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -144,16 +162,18 @@ class _RecentCallsViewState extends State<RecentCallsView> {
       onTap: () => setState(() => _filter = value),
       pressedScale: 0.95,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        height: 28,
+        padding: EdgeInsets.symmetric(horizontal: active ? 14 : 12),
+        alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: active ? const Color(0xFFE5E5EA) : Colors.transparent,
-          borderRadius: BorderRadius.circular(7),
+          color: active ? const Color(0xFFF2F2F7) : Colors.transparent,
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Text(
           text,
           style: TextStyle(
-            color: active ? const Color(0xFF1C1C1E) : Colors.white,
-            fontSize: 12,
+            color: active ? Colors.black : Colors.white,
+            fontSize: 13,
             fontWeight: active ? FontWeight.w600 : FontWeight.w400,
           ),
         ),
@@ -161,100 +181,170 @@ class _RecentCallsViewState extends State<RecentCallsView> {
     );
   }
 
+  // ================= 搜索框 =================
   Widget _buildSearchBar() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Container(
-        height: 38,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
+        height: 36,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: BoxDecoration(
-          color: const Color(0xFF1C1C1E),
+          color: _field,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Row(
           children: <Widget>[
-            const Icon(CupertinoIcons.search, color: _grey, size: 20),
+            const Icon(CupertinoIcons.search, color: _grey, size: 18),
             const SizedBox(width: 6),
             Expanded(
               child: TextField(
                 controller: _searchController,
                 onChanged: (String v) => setState(() => _keyword = v),
-                style: const TextStyle(color: Colors.white, fontSize: 15),
+                style: const TextStyle(color: Colors.white, fontSize: 16),
                 cursorColor: _blue,
                 decoration: const InputDecoration(
                   isDense: true,
+                  contentPadding: EdgeInsets.zero,
                   border: InputBorder.none,
                   hintText: '搜索',
-                  hintStyle: TextStyle(color: _grey, fontSize: 15),
+                  hintStyle: TextStyle(color: _grey, fontSize: 16),
                 ),
               ),
             ),
-            const Icon(CupertinoIcons.mic, color: _grey, size: 20),
+            const Icon(CupertinoIcons.mic, color: _grey, size: 18),
+            const SizedBox(width: 4),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildRow(CallRecord record) {
+  // ================= 单条记录 =================
+  Widget _buildRow(CallRecord record, bool isLast) {
     final bool missed = !record.answered;
+    final String subline = missed
+        ? '未接通'
+        : (record.direction == 'in'
+            ? '电话 · ${Globals.formatDuration(record.duration)}'
+            : '电话 · ${Globals.formatDuration(record.duration)}');
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
-      child: Row(
+      height: 56,
+      child: Column(
         children: <Widget>[
-          Container(
-            width: 40,
-            height: 40,
-            decoration: const BoxDecoration(
-              color: Color(0xFF3A3A3C),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(CupertinoIcons.person_crop_circle_fill, color: Color(0xFFB0B0B5), size: 22),
-          ),
-          const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  record.number,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: missed ? _red : Colors.white,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w500,
+            child: Padding(
+              padding: const EdgeInsets.only(left: 20, right: 16),
+              child: Row(
+                children: <Widget>[
+                  // 头像
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: const BoxDecoration(
+                      color: _avatarBg,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      CupertinoIcons.person_fill,
+                      color: Color(0xFF8E8E93),
+                      size: 24,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Row(
-                  children: <Widget>[
-                    Icon(
-                      record.direction == 'in'
-                          ? CupertinoIcons.arrow_down_left
-                          : CupertinoIcons.arrow_up_right,
+                  const SizedBox(width: 12),
+                  // 姓名 / 号码 + 副行
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          record.number,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: missed ? _red : Colors.white,
+                            fontSize: 19,
+                            fontWeight: FontWeight.w600,
+                            height: 1.15,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Row(
+                          children: <Widget>[
+                            if (missed) ...<Widget>[
+                              Icon(
+                                record.direction == 'in'
+                                    ? CupertinoIcons.arrow_down_left
+                                    : CupertinoIcons.arrow_up_right,
+                                color: _grey,
+                                size: 11,
+                              ),
+                              const SizedBox(width: 3),
+                            ],
+                            _buildSimBadge(),
+                            const SizedBox(width: 5),
+                            Flexible(
+                              child: Text(
+                                subline,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: _grey,
+                                  fontSize: 13,
+                                  height: 1.1,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  // 时间
+                  Text(
+                    Globals.formatRecordTime(record.time),
+                    style: const TextStyle(
                       color: _grey,
-                      size: 12,
+                      fontSize: 15,
+                      height: 1.1,
                     ),
-                    const SizedBox(width: 4),
-                    Text(
-                      missed
-                          ? '未接通'
-                          : '电话 · ${Globals.formatDuration(record.duration)}',
-                      style: const TextStyle(color: _grey, fontSize: 12),
-                    ),
-                  ],
-                ),
-              ],
+                  ),
+                  const SizedBox(width: 12),
+                  // 详情按钮
+                  const Icon(CupertinoIcons.info_circle, color: _blue, size: 22),
+                ],
+              ),
             ),
           ),
-          Text(
-            Globals.formatRecordTime(record.time),
-            style: const TextStyle(color: _grey, fontSize: 13),
-          ),
-          const SizedBox(width: 10),
-          const Icon(CupertinoIcons.info_circle, color: _blue, size: 20),
+          // 分隔线（左侧缩进，与原生一致）
+          if (!isLast)
+            Padding(
+              padding: const EdgeInsets.only(left: 72),
+              child: Container(height: 0.5, color: _separator),
+            ),
         ],
+      ),
+    );
+  }
+
+  /// 「副号 / 主号」小标签
+  Widget _buildSimBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+      decoration: BoxDecoration(
+        color: _badgeBg,
+        borderRadius: BorderRadius.circular(3),
+      ),
+      child: Text(
+        Globals.currentPort,
+        style: const TextStyle(
+          color: Color(0xFFE5E5EA),
+          fontSize: 10,
+          fontWeight: FontWeight.w500,
+          height: 1.1,
+        ),
       ),
     );
   }

@@ -102,14 +102,14 @@ class NumberKeypad extends StatelessWidget {
                 ),
               ),
               if (key.letters.isNotEmpty) ...<Widget>[
-                SizedBox(height: size * 0.04),
+                SizedBox(height: size * 0.05),
                 Text(
                   key.letters,
                   style: TextStyle(
                     color: letterColor,
-                    fontSize: math.max(8.0, size * 0.135),
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 2,
+                    fontSize: math.max(9.0, size * 0.15),
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: 2.5,
                     height: 1.0,
                   ),
                 ),
