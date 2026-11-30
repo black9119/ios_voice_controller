@@ -22,6 +22,10 @@ class ZegoService {
   String _streamId = '';
   bool _publishing = false;
 
+  /// 当前变声设置（只在推流时才会真正生效，所以要先记住，推流后补设）
+  ZegoVoiceChangerPreset? _voicePreset;
+  double? _voicePitch;
+
   /// 正在拉取的远端流，避免重复开拉
   final Set<String> _playingStreams = <String>{};
 
@@ -194,6 +198,7 @@ class ZegoService {
       await ZegoExpressEngine.instance.startPublishingStream(streamId);
       _publishing = true;
       debugPrint('[Zego] 开始推流 $streamId');
+      await _reapplyVoice();
     } catch (e) {
       _publishing = false;
       debugPrint('[Zego] 推流失败: $e');
@@ -208,6 +213,54 @@ class ZegoService {
       debugPrint('[Zego] 停止推流 $_streamId');
     } catch (e) {
       debugPrint('[Zego] 停止推流失败: $e');
+    }
+  }
+
+  /// 选择变声预设（None = 原声）。未推流时先记住，接听推流后自动补上。
+  Future<void> applyVoicePreset(ZegoVoiceChangerPreset preset) async {
+    _voicePreset = preset;
+    _voicePitch = null;
+    if (!_publishing) return;
+    try {
+      await ZegoExpressEngine.instance.setVoiceChangerPreset(preset);
+      debugPrint('[Zego] 变声预设 -> ${preset.name}');
+    } catch (e) {
+      debugPrint('[Zego] 变声预设设置失败: $e');
+    }
+  }
+
+  /// 用音调参数变声，pitch 取值 -12.0 ~ 12.0，0 为原声。
+  Future<void> applyVoicePitch(double pitch) async {
+    final double p = pitch.clamp(-12.0, 12.0).toDouble();
+    _voicePitch = p;
+    _voicePreset = null;
+    if (!_publishing) return;
+    try {
+      await ZegoExpressEngine.instance
+          .setVoiceChangerPreset(ZegoVoiceChangerPreset.None);
+      await ZegoExpressEngine.instance
+          .setVoiceChangerParam(ZegoVoiceChangerParam(p));
+      debugPrint('[Zego] 变声音调 -> $p');
+    } catch (e) {
+      debugPrint('[Zego] 变声音调设置失败: $e');
+    }
+  }
+
+  /// 推流成功后补设一次变声，避免采集启动把之前设置的变声冲掉
+  Future<void> _reapplyVoice() async {
+    try {
+      if (_voicePreset != null) {
+        await ZegoExpressEngine.instance.setVoiceChangerPreset(_voicePreset!);
+        debugPrint('[Zego] 补设变声预设 ${_voicePreset!.name}');
+      } else if (_voicePitch != null) {
+        await ZegoExpressEngine.instance
+            .setVoiceChangerPreset(ZegoVoiceChangerPreset.None);
+        await ZegoExpressEngine.instance
+            .setVoiceChangerParam(ZegoVoiceChangerParam(_voicePitch!));
+        debugPrint('[Zego] 补设变声音调 $_voicePitch');
+      }
+    } catch (e) {
+      debugPrint('[Zego] 补设变声失败: $e');
     }
   }
 

@@ -190,7 +190,7 @@ class Globals {
   // ======== 变声音调（微调） ========
   static Future<double> loadEffect(int index) async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getDouble('$_kEffectPrefix$index') ?? 1.0;
+    return prefs.getDouble('$_kEffectPrefix$index') ?? 0.0;
   }
 
   static Future<void> saveEffect(int index, double pitch) async {
