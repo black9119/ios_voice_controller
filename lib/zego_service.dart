@@ -49,11 +49,12 @@ class ZegoService {
     if (_initialized) return;
     final ZegoEngineProfile profile = ZegoEngineProfile(
       Globals.zegoAppId,
-      ZegoScenario.Default,
+      ZegoScenario.Communication,
       appSign: Globals.zegoAppSign,
     );
     await ZegoExpressEngine.createEngineWithProfile(profile);
     _initialized = true;
+    await _tuneAudio();
 
     // 静态回调：必须通过类名赋值，且要在引擎创建之后注册
     ZegoExpressEngine.onRoomExtraInfoUpdate = _onRoomExtraInfoUpdate;
@@ -62,6 +63,33 @@ class ZegoService {
     ZegoExpressEngine.onPlayerStateUpdate = _onPlayerStateUpdate;
   }
 
+  /// 通话音频参数：3A + 语音码率 + 听筒路由
+  ///
+  /// 杂音/回音的根子通常在这几处：没走系统回声消除的通话模式、
+  /// 码率给太高（把底噪一起送出去）、走扬声器让对方声音又被自己的麦克风收回去。
+  Future<void> _tuneAudio() async {
+    final ZegoExpressEngine engine = ZegoExpressEngine.instance;
+    try {
+      // 通话模式：开启系统级回声消除，音量走通话音量
+      await engine.setAudioDeviceMode(ZegoAudioDeviceMode.Communication);
+
+      // 3A：回声消除 + 自动增益 + 噪声抑制
+      await engine.enableAEC(true);
+      await engine.setAECMode(ZegoAECMode.Aggressive);
+      await engine.enableANS(true);
+      await engine.setANSMode(ZegoANSMode.Medium);
+      await engine.enableTransientANS(true);
+      await engine.enableAGC(true);
+
+      // 语音流：48kbps 单声道，通话够用且底噪低
+      await engine.setAudioConfig(
+        ZegoAudioConfig.preset(ZegoAudioConfigPreset.StandardQuality),
+      );
+      debugPrint('[Zego] 音频参数已调优（通话模式 + 3A + 标准码率）');
+    } catch (e) {
+      debugPrint('[Zego] 音频参数设置失败: $e');
+    }
+  }
   /// 房间附加信息变更（信令）
   ///
   /// 不能在 Zego 的原生回调里同步再调 Zego API（重入原生 SDK 会闪退），
@@ -153,6 +181,8 @@ class ZegoService {
       await Future<void>.delayed(const Duration(milliseconds: 200));
       // 不传 canvas：只放音频，不建视频视图
       await ZegoExpressEngine.instance.startPlayingStream(streamId);
+      // 播放音量留出余量，避免扬声器过响被自己的麦克风收回去
+      await ZegoExpressEngine.instance.setPlayVolume(streamId, 80);
       debugPrint('[Zego] 开始拉流 $streamId');
     } catch (e) {
       _playingStreams.remove(streamId);
@@ -193,6 +223,11 @@ class ZegoService {
     try {
       await Future<void>.delayed(const Duration(milliseconds: 200));
       if (_publishing || _userId.isEmpty) return;
+      // 铃声用 audioplayers 播过，音频会话可能停在「播放」态，
+      // 这里重新锁回听筒 + 通话模式，保证硬件回声消除生效
+      await ZegoExpressEngine.instance.setAudioRouteToSpeaker(false);
+      await ZegoExpressEngine.instance
+          .setAudioDeviceMode(ZegoAudioDeviceMode.Communication);
       await ZegoExpressEngine.instance.enableAudioCaptureDevice(true);
       await ZegoExpressEngine.instance.muteMicrophone(false);
       await ZegoExpressEngine.instance.startPublishingStream(streamId);
