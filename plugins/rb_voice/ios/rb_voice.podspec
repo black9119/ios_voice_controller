@@ -10,7 +10,8 @@ Pod::Spec.new do |s|
   s.source_files     = 'Classes/**/*.{h,m,c}'
   s.public_header_files = 'Classes/**/*.h'
   s.ios.deployment_target = '12.0'
+  s.dependency 'Flutter'
   s.frameworks       = 'AVFoundation', 'AudioToolbox', 'CoreAudio'
   s.requires_arc     = true
-  s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES', 'CLANG_ENABLE_MODULES' => 'YES' }
+  s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
 end
