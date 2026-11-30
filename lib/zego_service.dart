@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
+import 'package:rb_voice/rb_voice.dart';
 import 'package:zego_express_engine/zego_express_engine.dart';
 
 import 'globals.dart';
@@ -21,6 +23,10 @@ class ZegoService {
   String _userId = '';
   String _streamId = '';
   bool _publishing = false;
+
+  /// 2.0 原生变声是否已接管采集
+  bool _customCapture = false;
+  int _nativeSampleRate = 48000;
 
   /// 当前变声设置（只在推流时才会真正生效，所以要先记住，推流后补设）
   ZegoVoiceChangerPreset? _voicePreset;
@@ -228,8 +234,13 @@ class ZegoService {
       await ZegoExpressEngine.instance.setAudioRouteToSpeaker(false);
       await ZegoExpressEngine.instance
           .setAudioDeviceMode(ZegoAudioDeviceMode.Communication);
-      await ZegoExpressEngine.instance.enableAudioCaptureDevice(true);
-      await ZegoExpressEngine.instance.muteMicrophone(false);
+      if (Globals.useNativeVoice) {
+        // 2.0：自定义采集。enableCustomAudioIO 必须在 startPublishingStream 之前
+        await _startNativeCapture();
+      } else {
+        await ZegoExpressEngine.instance.enableAudioCaptureDevice(true);
+        await ZegoExpressEngine.instance.muteMicrophone(false);
+      }
       await ZegoExpressEngine.instance.startPublishingStream(streamId);
       _publishing = true;
       debugPrint('[Zego] 开始推流 $streamId');
@@ -244,6 +255,7 @@ class ZegoService {
     if (!_publishing) return;
     _publishing = false;
     try {
+      await _stopNativeCapture();
       await ZegoExpressEngine.instance.stopPublishingStream();
       debugPrint('[Zego] 停止推流 $_streamId');
     } catch (e) {
@@ -302,6 +314,88 @@ class ZegoService {
     }
   }
 
+  // ==================== 2.0 原生变声（自定义采集 + WSOLA） ====================
+
+  /// 起原生采集并把处理后的 PCM 喂回 Zego
+  Future<void> _startNativeCapture() async {
+    try {
+      await ZegoExpressEngine.instance.enableCustomAudioIO(
+        true,
+        ZegoCustomAudioConfig(ZegoAudioSourceType.Custom),
+        channel: ZegoPublishChannel.Main,
+      );
+      RbVoice.instance.onPcm = _onNativePcm;
+      _nativeSampleRate = await RbVoice.instance.enable(
+        pitch: Globals.nativeVoicePitch,
+      );
+      _customCapture = _nativeSampleRate > 0;
+      debugPrint('[RbVoice] 采集启动 rate=$_nativeSampleRate');
+    } catch (e) {
+      _customCapture = false;
+      debugPrint('[RbVoice] 采集启动失败: $e');
+    }
+  }
+
+  Future<void> _stopNativeCapture() async {
+    if (!_customCapture) return;
+    _customCapture = false;
+    try {
+      await RbVoice.instance.stop();
+      await ZegoExpressEngine.instance.enableCustomAudioIO(
+        false,
+        ZegoCustomAudioConfig(ZegoAudioSourceType.Custom),
+        channel: ZegoPublishChannel.Main,
+      );
+    } catch (e) {
+      debugPrint('[RbVoice] 采集关闭失败: $e');
+    }
+  }
+
+  /// 实时改音调：正值升调（偏女），负值降调（偏男），0 为原声
+  Future<void> setNativeVoicePitch(double semitones) async {
+    Globals.nativeVoicePitch = semitones.clamp(-12.0, 12.0).toDouble();
+    if (!_customCapture) return;
+    try {
+      await RbVoice.instance.setPitch(Globals.nativeVoicePitch);
+    } catch (e) {
+      debugPrint('[RbVoice] 改音调失败: $e');
+    }
+  }
+
+  ZegoAudioSampleRate _rateEnum(int sr) {
+    switch (sr) {
+      case 16000:
+        return ZegoAudioSampleRate.SampleRate16K;
+      case 22050:
+        return ZegoAudioSampleRate.SampleRate22K;
+      case 24000:
+        return ZegoAudioSampleRate.SampleRate24K;
+      case 32000:
+        return ZegoAudioSampleRate.SampleRate32K;
+      case 44100:
+        return ZegoAudioSampleRate.SampleRate44K;
+      default:
+        return ZegoAudioSampleRate.SampleRate48K;
+    }
+  }
+
+  /// 16bit 单声道 PCM → Zego 自定义采集通道
+  void _onNativePcm(Uint8List data) {
+    if (!_publishing || data.isEmpty) return;
+    try {
+      ZegoExpressEngine.instance.sendCustomAudioCapturePCMData(
+        data,
+        data.length,
+        ZegoAudioFrameParam(
+          _rateEnum(_nativeSampleRate),
+          ZegoAudioChannel.Mono,
+        ),
+        channel: ZegoPublishChannel.Main,
+      );
+    } catch (e) {
+      debugPrint('[RbVoice] 送帧失败: $e');
+    }
+  }
   Future<void> send(Map<String, dynamic> data) async {
     final Map<String, dynamic> payload = Map<String, dynamic>.from(data);
     payload['id'] = DateTime.now().microsecondsSinceEpoch.toString();

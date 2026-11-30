@@ -422,7 +422,26 @@ class _BCallScreenState extends State<BCallScreen> {
                   );
                 }),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
+              Row(
+                children: <Widget>[
+                  _chipBox(
+                    '男变女·原生(实验)',
+                    Globals.useNativeVoice,
+                    _toggleNativeVoice,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      Globals.useNativeVoice ? '下次接听生效 · 升 8 半音' : '原生 DSP，需重新接听',
+                      style: const TextStyle(
+                        color: Color(0x99FFFFFF),
+                        fontSize: 11,
+                      ),
+                    ),
+                  ),
+                ],
+              ),              const SizedBox(height: 12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: <Widget>[
@@ -437,6 +456,22 @@ class _BCallScreenState extends State<BCallScreen> {
     );
   }
 
+  Future<void> _toggleNativeVoice() async {
+    final bool next = !Globals.useNativeVoice;
+    setState(() {
+      Globals.useNativeVoice = next;
+    });
+    if (_zego.isPublishing) {
+      await _zego.setNativeVoicePitch(next ? Globals.nativeVoicePitch : 0.0);
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(next ? '原生变声已开启，重新接听后生效' : '原生变声已关闭'),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
   Widget _chipBox(String label, bool selected, VoidCallback onTap) {
     return Pressable(
       onTap: onTap,
