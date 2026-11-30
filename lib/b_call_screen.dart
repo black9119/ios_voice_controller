@@ -41,16 +41,24 @@ class _BCallScreenState extends State<BCallScreen> {
   ];
   final List<String> _effectNames = <String>['效果1', '效果2', '效果3', '效果4'];
 
-  /// 原声 = None（关闭变声）
+  /// 只用真正会改音色的预设（男女变童声）
+  ///
+  /// 官方文档里 Ethereal(空灵) 属于"音色变换"且会顺带改写混响/回声参数，
+  /// FemaleFresh(清新女声) / MaleMagnetic(磁性男声) 属于"房间美声"，
+  /// 这三类基本不改音高，听感就是"有回音但没变声"，所以人设一律走音调参数。
   final Map<String, ZegoVoiceChangerPreset> _voiceMap =
       <String, ZegoVoiceChangerPreset>{
     '原声': ZegoVoiceChangerPreset.None,
-    '老年男人': ZegoVoiceChangerPreset.OptimusPrime,
-    '老年女人': ZegoVoiceChangerPreset.Ethereal,
-    '中年男': ZegoVoiceChangerPreset.MaleMagnetic,
-    '中年女': ZegoVoiceChangerPreset.FemaleFresh,
     '小孩男': ZegoVoiceChangerPreset.MenToChild,
     '小孩女': ZegoVoiceChangerPreset.WomenToChild,
+  };
+
+  /// 人设音调：-12 ~ 12，负值压低沉、正值抬尖，0 为原声
+  final Map<String, double> _voicePitchMap = <String, double>{
+    '老年男人': -8.0,
+    '老年女人': -6.0,
+    '中年男': -4.0,
+    '中年女': 4.0,
   };
 
   /// 效果1~4 的默认音调（-12 ~ 12，0 为原声）
@@ -176,10 +184,16 @@ class _BCallScreenState extends State<BCallScreen> {
 
   Future<void> _selectVoice(int index) async {
     setState(() => _selectedVoice = index);
-    final ZegoVoiceChangerPreset? preset = _voiceMap[_voiceNames[index]];
+    final String name = _voiceNames[index];
+    final ZegoVoiceChangerPreset? preset = _voiceMap[name];
     if (preset != null) {
       // 未接通时只是记住，接听推流后会自动补设
       await _zego.applyVoicePreset(preset);
+      return;
+    }
+    final double? pitch = _voicePitchMap[name];
+    if (pitch != null) {
+      await _zego.applyVoicePitch(pitch);
     }
   }
 
